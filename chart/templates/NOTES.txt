@@ -1,0 +1,7 @@
+The metrics of your cPanel accounts:
+
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "cpanel-exporter.name" . }} {{ .Values.service.port }}
+  curl http://localhost:{{ .Values.service.port }}/metrics
+
+cpanel_up is 0 for an account when its token is wrong. Alert rules and a Grafana dashboard:
+https://github.com/arabyhost/cpanel_exporter

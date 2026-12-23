@@ -1,0 +1,13 @@
+{{- if not .Values.accounts }}{{ fail "Name at least one account under accounts" }}{{ end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "cpanel-exporter.name" . }}
+  labels: {{- include "cpanel-exporter.labels" . | nindent 4 }}
+data:
+  cpanel_exporter.yml: |
+    accounts:
+      {{- range $name, $account := .Values.accounts }}
+      {{ $name | quote }}:
+        {{- merge (dict "token_file" (printf "/tokens/%s" $name)) $account | toYaml | nindent 8 }}
+      {{- end }}

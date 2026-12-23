@@ -1,0 +1,60 @@
+rule_files: [alerts.yml]
+evaluation_interval: 5m
+tests:
+  - interval: 5m
+    input_series:
+      - {series: 'cpanel_up{account="shop"}', values: '1x3 0x9'}
+      - {series: 'cpanel_disk_used_bytes{account="shop"}', values: '95x12'}
+      - {series: 'cpanel_disk_limit_bytes{account="shop"}', values: '100x12'}
+      - {series: 'cpanel_disk_used_bytes{account="no-limit"}', values: '95x12'}
+      - {series: 'cpanel_files_used{account="shop"}', values: '89x12'}
+      - {series: 'cpanel_files_limit{account="shop"}', values: '100x12'}
+      - {series: 'cpanel_mailbox_used_bytes{account="shop", mailbox="info@example.com"}', values: '92x12'}
+      - {series: 'cpanel_mailbox_limit_bytes{account="shop", mailbox="info@example.com"}', values: '100x12'}
+    alert_rule_test:
+      - {eval_time: 20m, alertname: CpanelAccountUnreachable, exp_alerts: []}
+      - eval_time: 1h
+        alertname: CpanelAccountUnreachable
+        exp_alerts:
+          - exp_labels: {severity: warning, account: shop}
+            exp_annotations:
+              summary: No answer from the cPanel of shop
+              description: The API token may have expired, or the server does not answer on port 2083.
+      - eval_time: 1h
+        alertname: CpanelDiskAlmostFull
+        exp_alerts:
+          - exp_labels: {severity: critical, account: shop}
+            exp_annotations:
+              summary: shop has used 95% of its disk space
+              description: At 100% the site cannot save anything and incoming mail bounces.
+      - {eval_time: 1h, alertname: CpanelFilesAlmostAtLimit, exp_alerts: []}
+      - eval_time: 1h
+        alertname: CpanelMailboxAlmostFull
+        exp_alerts:
+          - exp_labels: {severity: warning, account: shop, mailbox: info@example.com}
+            exp_annotations:
+              summary: The mailbox info@example.com is 92% full
+              description: A full mailbox refuses new messages, and its owner sees nothing wrong.
+
+  - interval: 1h
+    input_series:
+      - {series: 'cpanel_disk_used_bytes{account="grows"}', values: '50+0.3x100'}
+      - {series: 'cpanel_disk_limit_bytes{account="grows"}', values: '100x100'}
+      - {series: 'cpanel_disk_used_bytes{account="calm"}', values: '80x100'}
+      - {series: 'cpanel_disk_limit_bytes{account="calm"}', values: '100x100'}
+      - {series: 'cpanel_certificate_not_after_timestamp_seconds{account="grows", domain="example.com"}', values: '950400x100'}
+    alert_rule_test:
+      - eval_time: 96h
+        alertname: CpanelDiskFullInAWeek
+        exp_alerts:
+          - exp_labels: {severity: warning, account: grows}
+            exp_annotations:
+              summary: The disk of grows will be full within a week at this pace
+              description: Look for growing logs, backups inside the account, or a cache that is never emptied.
+      - eval_time: 48h
+        alertname: CpanelCertificateEndsSoon
+        exp_alerts:
+          - exp_labels: {severity: critical, account: grows, domain: example.com}
+            exp_annotations:
+              summary: The SSL certificate of example.com ends in 9 days
+              description: cPanel renews its certificates earlier than that, so a renewal has failed. The reason is under SSL/TLS Status.

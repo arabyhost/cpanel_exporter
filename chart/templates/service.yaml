@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "cpanel-exporter.name" . }}
+  labels: {{- include "cpanel-exporter.labels" . | nindent 4 }}
+  {{- with .Values.service.annotations }}
+  annotations: {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  selector: {{- include "cpanel-exporter.selector" . | nindent 4 }}
+  ports: [{name: metrics, port: {{ .Values.service.port }}, targetPort: metrics}]

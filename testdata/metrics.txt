@@ -1,0 +1,41 @@
+# HELP cpanel_addon_domains_limit Limit of: Number of addon domains. Absent when the plan has none.
+# TYPE cpanel_addon_domains_limit gauge
+cpanel_addon_domains_limit{account="shop"} 2
+# HELP cpanel_bandwidth_used_bytes Traffic of the current month.
+# TYPE cpanel_bandwidth_used_bytes gauge
+cpanel_bandwidth_used_bytes{account="shop"} 2.147483648e+10
+# HELP cpanel_certificate_not_after_timestamp_seconds End date of the SSL certificate of a domain.
+# TYPE cpanel_certificate_not_after_timestamp_seconds gauge
+cpanel_certificate_not_after_timestamp_seconds{account="shop",domain="dev.example.com"} 1.827199426e+09
+cpanel_certificate_not_after_timestamp_seconds{account="shop",domain="example.com"} 1.803e+09
+# HELP cpanel_certificate_self_signed Whether browsers warn about the certificate because it is self-signed.
+# TYPE cpanel_certificate_self_signed gauge
+cpanel_certificate_self_signed{account="shop",domain="dev.example.com"} 1
+cpanel_certificate_self_signed{account="shop",domain="example.com"} 0
+# HELP cpanel_disk_limit_bytes Limit of: Disk space of the account, with mail and databases. Absent when the plan has none.
+# TYPE cpanel_disk_limit_bytes gauge
+cpanel_disk_limit_bytes{account="shop"} 2.147483648e+10
+# HELP cpanel_disk_used_bytes Disk space of the account, with mail and databases.
+# TYPE cpanel_disk_used_bytes gauge
+cpanel_disk_used_bytes{account="shop"} 5.36870912e+09
+# HELP cpanel_files_limit Limit of: Number of files and folders (inodes). Absent when the plan has none.
+# TYPE cpanel_files_limit gauge
+cpanel_files_limit{account="shop"} 400000
+# HELP cpanel_files_used Number of files and folders (inodes).
+# TYPE cpanel_files_used gauge
+cpanel_files_used{account="shop"} 12535
+# HELP cpanel_mailbox_limit_bytes Quota of a mailbox. Absent when it has none.
+# TYPE cpanel_mailbox_limit_bytes gauge
+cpanel_mailbox_limit_bytes{account="shop",mailbox="dev@example.com"} 2
+cpanel_mailbox_limit_bytes{account="shop",mailbox="info@example.com"} 1.073741824e+09
+# HELP cpanel_mailbox_used_bytes Space used by a mailbox.
+# TYPE cpanel_mailbox_used_bytes gauge
+cpanel_mailbox_used_bytes{account="shop",mailbox="dev@example.com"} 1
+cpanel_mailbox_used_bytes{account="shop",mailbox="info@example.com"} 1.048576e+08
+cpanel_mailbox_used_bytes{account="shop",mailbox="sales@example.com"} 5000
+# HELP cpanel_mailboxes_used Number of mailboxes.
+# TYPE cpanel_mailboxes_used gauge
+cpanel_mailboxes_used{account="shop"} 3
+# HELP cpanel_up Whether cPanel answered with this account's token.
+# TYPE cpanel_up gauge
+cpanel_up{account="shop"} 1

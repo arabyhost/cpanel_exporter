@@ -1,0 +1,12 @@
+# The hosting accounts to watch. The name before each block becomes the label "account".
+accounts:
+  shop:
+    host: server.example.com   # the name in the address of your cPanel; the port is 2083 unless you write name:port
+    user: shop                 # the cPanel username
+    token_file: /etc/cpanel_exporter/shop.token
+    ignore: '^dev[.@]'         # optional: domains and mailboxes to leave out
+
+  blog:
+    host: server.example.com
+    user: blog
+    token_env: BLOG_TOKEN      # or take the token from an environment variable

@@ -1,0 +1,7 @@
+# Add this to prometheus.yml. The exporter asks cPanel at most every five minutes, however often it is scraped.
+scrape_configs:
+  - job_name: cpanel
+    scrape_interval: 1m
+    scrape_timeout: 30s
+    static_configs:
+      - targets: ['localhost:10083']
