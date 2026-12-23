@@ -1,0 +1,4 @@
+{"status":1,"errors":null,"data":[
+ {"email":"info@example.com","_diskused":"104857600","_diskquota":"1073741824"},
+ {"email":"sales@example.com","_diskused":5000,"_diskquota":0},
+ {"email":"dev@example.com","_diskused":1,"_diskquota":2}]}

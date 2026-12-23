@@ -1,0 +1,4 @@
+{"status":1,"errors":null,"data":[
+ {"servername":"example.com","certificate":{"not_after":1803000000,"is_self_signed":0}},
+ {"servername":"dev.example.com","certificate":{"not_after":1827199426,"is_self_signed":1}},
+ {"servername":"old.example.com","certificate":null}]}

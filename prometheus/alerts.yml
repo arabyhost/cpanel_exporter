@@ -1,0 +1,67 @@
+groups:
+  - name: cpanel
+    rules:
+      - alert: CpanelAccountUnreachable
+        expr: cpanel_up == 0
+        for: 20m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No answer from the cPanel of {{ $labels.account }}"
+          description: "The API token may have expired, or the server does not answer on port 2083."
+
+      - alert: CpanelDiskAlmostFull
+        expr: cpanel_disk_used_bytes / cpanel_disk_limit_bytes > 0.9
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.account }} has used {{ $value | humanizePercentage }} of its disk space"
+          description: "At 100% the site cannot save anything and incoming mail bounces."
+
+      - alert: CpanelDiskFullInAWeek
+        expr: >
+          predict_linear(cpanel_disk_used_bytes[3d], 7 * 86400) > cpanel_disk_limit_bytes
+          and cpanel_disk_used_bytes / cpanel_disk_limit_bytes > 0.5
+        for: 6h
+        labels:
+          severity: warning
+        annotations:
+          summary: "The disk of {{ $labels.account }} will be full within a week at this pace"
+          description: "Look for growing logs, backups inside the account, or a cache that is never emptied."
+
+      - alert: CpanelFilesAlmostAtLimit
+        expr: cpanel_files_used / cpanel_files_limit > 0.9
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.account }} has {{ $value | humanizePercentage }} of the files it may have"
+          description: "The account stops at this limit even with free space left. Cache folders and old mail are the usual reason."
+
+      - alert: CpanelBandwidthAlmostUsed
+        expr: cpanel_bandwidth_used_bytes / cpanel_bandwidth_limit_bytes > 0.9
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.account }} has used {{ $value | humanizePercentage }} of this month's bandwidth"
+          description: "Some companies show a limit page instead of the site when it runs out."
+
+      - alert: CpanelMailboxAlmostFull
+        expr: cpanel_mailbox_used_bytes / cpanel_mailbox_limit_bytes > 0.9
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "The mailbox {{ $labels.mailbox }} is {{ $value | humanizePercentage }} full"
+          description: "A full mailbox refuses new messages, and its owner sees nothing wrong."
+
+      - alert: CpanelCertificateEndsSoon
+        expr: (cpanel_certificate_not_after_timestamp_seconds - time()) / 86400 < 10
+        for: 1h
+        labels:
+          severity: critical
+        annotations:
+          summary: "The SSL certificate of {{ $labels.domain }} ends in {{ $value | humanize }} days"
+          description: "cPanel renews its certificates earlier than that, so a renewal has failed. The reason is under SSL/TLS Status."

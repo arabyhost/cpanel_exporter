@@ -1,0 +1,28 @@
+apiVersion: v2
+name: cpanel-exporter
+description: Prometheus exporter for cPanel hosting accounts. Disk, files, bandwidth, mailboxes and SSL certificates, with an API token and no root.
+type: application
+version: 1.0.0
+appVersion: 1.0.0
+kubeVersion: ">=1.25.0-0"
+home: https://arabyhost.com/en/guides/monitor-cpanel-account/
+icon: https://arabyhost.com/icon-512.png
+sources:
+  - https://github.com/arabyhost/cpanel_exporter
+keywords: [cpanel, prometheus, exporter, hosting, monitoring, ssl]
+maintainers:
+  - name: ArabyHost
+    email: support@arabyhost.com
+    url: https://arabyhost.com/en/
+annotations:
+  artifacthub.io/category: monitoring-logging
+  artifacthub.io/license: Apache-2.0
+  artifacthub.io/links: |
+    - name: What to monitor in a cPanel account
+      url: https://arabyhost.com/en/guides/monitor-cpanel-account/
+    - name: Support
+      url: https://github.com/arabyhost/cpanel_exporter/issues
+  artifacthub.io/images: |
+    - name: cpanel-exporter
+      image: ghcr.io/arabyhost/cpanel_exporter:1.0.0
+      platforms: [linux/amd64, linux/arm64, linux/arm/v7]

@@ -1,0 +1,7 @@
+.git
+.github
+chart
+grafana
+prometheus
+testdata
+tests

@@ -1,0 +1,39 @@
+# The accounts to watch. The name of each becomes the label "account".
+# accounts:
+#   shop:
+#     host: server.example.com
+#     user: shop
+#     ignore: '^dev[.@]'
+accounts: {}
+
+# The Secret that holds the API tokens, with one key for each account above:
+#   kubectl create secret generic cpanel-tokens --from-literal=shop=YOUR-TOKEN
+tokenSecret: cpanel-tokens
+
+# How long an answer of cPanel is used again before asking anew.
+interval: 5m
+
+image:
+  repository: ghcr.io/arabyhost/cpanel_exporter
+  tag: ""          # the chart's appVersion
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+service:
+  port: 10083
+  annotations: {}
+
+# For the Prometheus Operator.
+serviceMonitor:
+  enabled: false
+  interval: 1m
+  scrapeTimeout: 30s
+  labels: {}
+
+resources:
+  requests: {cpu: 10m, memory: 24Mi}
+  limits: {memory: 64Mi}
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}

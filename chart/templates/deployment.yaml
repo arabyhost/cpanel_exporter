@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "cpanel-exporter.name" . }}
+  labels: {{- include "cpanel-exporter.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {{- include "cpanel-exporter.selector" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "cpanel-exporter.selector" . | nindent 8 }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        {{- with .Values.podAnnotations }}{{ toYaml . | nindent 8 }}{{ end }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532, fsGroup: 65532, seccompProfile: {type: RuntimeDefault}}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: exporter
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - --config.file=/etc/cpanel_exporter/cpanel_exporter.yml
+            - --cpanel.interval={{ .Values.interval }}
+          ports: [{name: metrics, containerPort: 10083}]
+          readinessProbe: {httpGet: {path: /, port: metrics}}
+          livenessProbe: {httpGet: {path: /, port: metrics}}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - {name: config, mountPath: /etc/cpanel_exporter, readOnly: true}
+            - {name: tokens, mountPath: /tokens, readOnly: true}
+      volumes:
+        - name: config
+          configMap: {name: {{ include "cpanel-exporter.name" . }}}
+        - name: tokens
+          secret: {secretName: {{ .Values.tokenSecret }}, defaultMode: 0440}
+      {{- with .Values.nodeSelector }}
+      nodeSelector: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity: {{- toYaml . | nindent 8 }}
+      {{- end }}
