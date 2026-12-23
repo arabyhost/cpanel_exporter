@@ -1,0 +1,16 @@
+services:
+  prometheus:
+    image: prom/prometheus
+    command: [--config.file=/dev/null, --storage.tsdb.path=/data, --storage.tsdb.retention.time=30d, --query.lookback-delta=1h]
+    volumes: ['./data:/data']
+    user: root
+  grafana:
+    image: grafana/grafana
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: 'true'
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    volumes:
+      - './datasource.yml:/etc/grafana/provisioning/datasources/d.yml:ro'
+      - './dashboards.yml:/etc/grafana/provisioning/dashboards/d.yml:ro'
+      - '../../grafana:/dashboards:ro'
+    ports: ['3000:3000']

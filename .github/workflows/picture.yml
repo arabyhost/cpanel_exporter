@@ -1,0 +1,30 @@
+# Draws grafana/dashboard.png on a real Grafana, with a week of invented figures. The picture goes to the branch "picture".
+name: Picture of the dashboard
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [grafana/dashboard.json, 'tests/picture/**', .github/workflows/picture.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tests/picture
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 history.py > history.txt && mkdir -p data && chmod 777 data
+      - run: docker run --rm --user root -v "$PWD:/w" --entrypoint promtool prom/prometheus tsdb create-blocks-from openmetrics /w/history.txt /w/data > /dev/null
+      - run: docker compose up -d --quiet-pull
+      - run: timeout 60 sh -c 'until curl -fsS localhost:3000/api/dashboards/uid/cpanel-accounts > /dev/null 2>&1; do sleep 2; done'
+      - run: google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size=1600,1340 --virtual-time-budget=30000 --screenshot="$PWD/dashboard.png" 'http://localhost:3000/d/cpanel-accounts/cpanel-accounts?kiosk&theme=light'
+      - run: |
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          cp dashboard.png /tmp/ && git checkout --orphan picture && git rm -rfq --cached . && cp /tmp/dashboard.png . && git add -f dashboard.png
+          git commit -qm "The dashboard" && git push -fq origin picture

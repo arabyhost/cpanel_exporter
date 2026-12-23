@@ -1,2 +1,5 @@
 /cpanel_exporter
 dist/
+tests/picture/data/
+tests/picture/history.txt
+tests/picture/dashboard.png
