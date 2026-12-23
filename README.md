@@ -89,6 +89,6 @@ Every metric has the label `account`. Those with a limit come in pairs, `…_use
 
 ## Not using Prometheus?
 
-[check_cpanel](https://github.com/arabyhost/check_cpanel) asks the same questions for Checkmk, Icinga, Nagios and Naemon.
+[check_cpanel](https://github.com/arabyhost/check_cpanel) asks the same questions for Checkmk, Icinga, Nagios and Naemon, and [zabbix-cpanel](https://github.com/arabyhost/zabbix-cpanel) is the same for Zabbix.
 
 Made by [ArabyHost](https://arabyhost.com/en/), an Arabic-first web host in Cairo. License: Apache 2.0.
