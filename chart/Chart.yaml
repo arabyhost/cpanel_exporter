@@ -22,6 +22,9 @@ annotations:
       url: https://arabyhost.com/en/guides/monitor-cpanel-account/
     - name: Support
       url: https://github.com/arabyhost/cpanel_exporter/issues
+  artifacthub.io/screenshots: |
+    - title: The Grafana dashboard
+      url: https://raw.githubusercontent.com/arabyhost/cpanel_exporter/main/grafana/dashboard.png
   artifacthub.io/images: |
     - name: cpanel-exporter
       image: ghcr.io/arabyhost/cpanel_exporter:1.0.0

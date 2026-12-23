@@ -6,6 +6,8 @@ A [Prometheus](https://prometheus.io/) exporter that tells how full your cPanel 
 
 It asks cPanel's own API with an API token of each account. **No root, no WHM and nothing to install on the hosting server**, so it works with shared hosting from any company that runs cPanel, and one exporter watches all of your accounts.
 
+![The Grafana dashboard: accounts, disk space, files, bandwidth, certificates and mailboxes](grafana/dashboard.png)
+
 ## Run it
 
 **1. The token.** In each cPanel open *Security → Manage API Tokens* and create one. A token opens the whole account, so give it an expiry date and keep the file readable by the exporter only. The exporter itself only reads.
