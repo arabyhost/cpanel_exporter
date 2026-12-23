@@ -36,13 +36,13 @@ tests:
               summary: The mailbox info@example.com is 92% full
               description: A full mailbox refuses new messages, and its owner sees nothing wrong.
 
-  - interval: 1h
+  - interval: 5m
     input_series:
-      - {series: 'cpanel_disk_used_bytes{account="grows"}', values: '50+0.3x100'}
-      - {series: 'cpanel_disk_limit_bytes{account="grows"}', values: '100x100'}
-      - {series: 'cpanel_disk_used_bytes{account="calm"}', values: '80x100'}
-      - {series: 'cpanel_disk_limit_bytes{account="calm"}', values: '100x100'}
-      - {series: 'cpanel_certificate_not_after_timestamp_seconds{account="grows", domain="example.com"}', values: '950400x100'}
+      - {series: 'cpanel_disk_used_bytes{account="grows"}', values: '50+0.025x1200'}
+      - {series: 'cpanel_disk_limit_bytes{account="grows"}', values: '100x1200'}
+      - {series: 'cpanel_disk_used_bytes{account="calm"}', values: '80x1200'}
+      - {series: 'cpanel_disk_limit_bytes{account="calm"}', values: '100x1200'}
+      - {series: 'cpanel_certificate_not_after_timestamp_seconds{account="grows", domain="example.com"}', values: '950400x1200'}
     alert_rule_test:
       - eval_time: 96h
         alertname: CpanelDiskFullInAWeek

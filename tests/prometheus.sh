@@ -36,6 +36,7 @@ expect 'ALERTS{alertname="CpanelAccountUnreachable"}' 'gone 1'
 # Scraped every two seconds, and still cPanel was asked once: four questions for one account, one refusal for the other.
 [ "$(wc -l < "$work/asked")" = 5 ] || { cat "$work/asked"; exit 1; }
 if docker logs exporter 2>&1 | grep -q TESTTOKEN; then echo 'The token is in the log'; exit 1; fi
+# shellcheck disable=SC2016 # $account is Grafana's
 jq -r '.panels[].targets[].expr' grafana/dashboard.json | sed 's/\$account/.*/g' | while read -r expr; do
   query "$expr" > /dev/null || { echo "The dashboard asks something Prometheus does not understand: $expr"; exit 1; }
 done
