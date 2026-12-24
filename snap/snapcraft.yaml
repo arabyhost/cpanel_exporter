@@ -1,0 +1,63 @@
+name: cpanel-exporter
+title: cPanel exporter for Prometheus
+summary: Disk, files, bandwidth, mailboxes and SSL dates of cPanel accounts
+description: |
+  A Prometheus exporter for cPanel hosting accounts. It tells how full each account is and when its SSL
+  certificates end: disk space, number of files, bandwidth, mailboxes, databases and every certificate.
+
+  It asks cPanel's own API with an API token of each account. No root, no WHM and nothing to install on
+  the hosting server, so it works with shared hosting of any company that runs cPanel.
+
+  1. In cPanel open Security, then Manage API Tokens, and create a token with an expiry date.
+  2. Put the token in /var/snap/cpanel-exporter/common/shop.token and write
+     /var/snap/cpanel-exporter/common/cpanel_exporter.yml:
+
+         accounts:
+           shop:
+             host: server.example.com
+             user: shop
+             token_file: /var/snap/cpanel-exporter/common/shop.token
+
+  3. `sudo cpanel-exporter.check` reads the file and says whether it is right.
+  4. `sudo snap start --enable cpanel-exporter.server`, then point Prometheus at port 10083.
+
+  The project has a Grafana dashboard and alert rules. cPanel is a trademark of cPanel, L.L.C.; this
+  program is made by ArabyHost.
+license: Apache-2.0
+icon: snap/local/icon.png
+website: https://arabyhost.com/en/guides/monitor-cpanel-account/
+contact:
+  - https://arabyhost.com/en/contact/
+  - support@arabyhost.com
+source-code: https://github.com/arabyhost/cpanel_exporter
+issues: https://github.com/arabyhost/cpanel_exporter/issues
+
+base: core24
+version: '1.0.0'
+grade: stable
+confinement: strict
+platforms:
+  amd64:
+  arm64:
+
+parts:
+  exporter:
+    plugin: go
+    source: .
+    build-snaps: [go/latest/stable]
+    build-environment:
+      - CGO_ENABLED: '0'
+
+apps:
+  cpanel-exporter:
+    command: bin/cpanel_exporter
+    plugs: [network, network-bind]
+  check:
+    command: bin/cpanel_exporter --config.check --config.file $SNAP_COMMON/cpanel_exporter.yml
+  server:
+    command: bin/cpanel_exporter --config.file $SNAP_COMMON/cpanel_exporter.yml
+    daemon: simple
+    install-mode: disable
+    restart-condition: on-failure
+    restart-delay: 10s
+    plugs: [network, network-bind]

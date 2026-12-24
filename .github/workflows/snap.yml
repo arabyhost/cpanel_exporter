@@ -1,0 +1,39 @@
+name: Snap
+
+on:
+  push:
+    branches: [main]
+    paths: ['snap/**', '.github/workflows/snap.yml', '**.go', 'go.mod']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  snap:
+    name: Build it, install it and use it
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: snapcore/action-build@v1
+        id: build
+      - run: sudo snap install --dangerous "$SNAP_FILE"
+        env:
+          SNAP_FILE: ${{ steps.build.outputs.snap }}
+      - name: Use it, inside its own confinement
+        run: |
+          cpanel-exporter --version 2>&1 | grep 1.0.0
+          snap services cpanel-exporter | grep -E 'cpanel-exporter.server +disabled +inactive'
+          folder=/var/snap/cpanel-exporter/common
+          echo not-a-real-token | sudo install -m 600 /dev/stdin $folder/shop.token
+          printf 'accounts:\n  shop:\n    host: cpanel.invalid\n    user: shop\n    token_file: %s/shop.token\n' $folder | sudo install -m 600 /dev/stdin $folder/cpanel_exporter.yml
+          sudo cpanel-exporter.check | grep 'is right: 1 accounts'
+          sudo snap start --enable cpanel-exporter.server
+          sleep 3
+          curl -s http://127.0.0.1:10083/ | grep -q 'cPanel exporter'
+          curl -s http://127.0.0.1:10083/metrics | grep -E '^cpanel_up'
+      - run: ls -l ./*.snap
